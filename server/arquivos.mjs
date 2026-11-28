@@ -31,8 +31,10 @@ export const LIMITES = {
   iconeDeJogo: 64 * 1024,     // 64 KB — o ícone de 32×32 que o app tira da janela do jogo tem uns 2 KB
   // Arquivo qualquer no chat. Só é grande assim porque ele vai para o disco EM FLUXO:
   // juntar na memória, como os outros fazem, estouraria o teto de 512 MB do contêiner —
-  // e foi falta de memória que já derrubou a máquina inteira uma vez.
-  arquivo: 200 * 1024 * 1024,
+  // e foi falta de memória que já derrubou a máquina inteira uma vez. Eram 200 MB; o dono
+  // pediu 500 em 28/11/2026. Em fluxo, a memória não muda com o tamanho: o que cresce é o
+  // disco da VPS (46 GB livres quando foi medido) e o tempo do envio — ver `requestTimeout`.
+  arquivo: 500 * 1024 * 1024,
 };
 
 // Assinaturas de verdade, lidas do começo do arquivo. O content-type que o app manda é

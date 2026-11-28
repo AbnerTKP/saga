@@ -167,7 +167,8 @@ test('a mensagem carrega quem escreveu, para a tela não precisar buscar', () =>
   const m = enviarMensagem(db, sid, dono, sala.id, 'oi');
   assert.deepEqual(
     { nome: m.nome, autorId: m.autorId, turbo: m.turbo },
-    { nome: 'abner', autorId: dono.id, turbo: false },
+    // turbo: toda conta nasce Berserk desde 28/11/2026 — ver repositorios/usuarios.inserir.
+    { nome: 'abner', autorId: dono.id, turbo: true },
   );
 });
 

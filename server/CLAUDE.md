@@ -11,6 +11,11 @@ O que vale para quem mexe em `server/`: regras que não são óbvias no código.
   vale é `usuarios.turbo`, e quem concede é o dono da SAGA, no painel dele — não o dono de
   um servidor, que distribuiria distinção aparecendo em todos os outros. A coluna `membros.turbo`
   ficou onde estava, morta: migração publicada não se edita nem se remove.
+  **Desde 28/11/2026, todo mundo nasce Berserk** (o dono: "deixe todos como berserk por
+  padrão"): a migração 60 ligou em quem já existia, e `repositorios/usuarios.inserir` liga em
+  toda conta nova. O padrão da COLUNA continua 0, para um `INSERT` escrito noutro canto não dar
+  Berserk por acidente. Tirar de alguém continua sendo do dono da Saga, pelo painel — e a trava
+  da imagem animada continua valendo para quem ele tirar (`api.test.mjs`).
 - **Ninguém age sobre alguém de cargo igual ou superior** — é o que sustenta toda a
   moderação. A regra vive em `permissoes.mjs`, puro e testado à exaustão, e só vale para
   ações que recaem sobre alguém: criar sala não pergunta "acima de quem?".
@@ -317,6 +322,11 @@ O que vale para quem mexe em `server/`: regras que não são óbvias no código.
   a máquina inteira uma vez. Como o nome é o hash do CONTEÚDO, grava-se num temporário
   calculando o hash no caminho, e no fim ele é renomeado; conteúdo repetido descarta o
   temporário. Recusa no meio apaga o parcial, senão cada envio negado deixaria lixo.
+  **O limite subiu de 200 para 500 MB em 28/11/2026**, pedido do dono. Em fluxo, a memória
+  não muda com o tamanho; o que cresce é o disco e o TEMPO. E o tempo tinha uma trava escondida:
+  o Node derruba o pedido que leva mais de 5 minutos para chegar (`requestTimeout`), e 500 MB a
+  10 Mbps de subida levam uns 7. Hoje são 60 minutos; os cabeçalhos continuam presos aos 65 s
+  do `headersTimeout`. **Não exercido com um envio de verdade de 500 MB pela internet.**
 - **Mensagem apagada fica no banco como linha VAZIA, com a hora.** Não é apego ao
   registro: o app só pergunta pelo que chegou DEPOIS da última mensagem que viu, então uma
   linha removida de verdade continuaria na tela de quem já a tinha até ele trocar de sala.

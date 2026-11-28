@@ -18,10 +18,16 @@ export const buscarPorApelidoChave = (db, chave) =>
 export const apelidoExiste = (db, chave) =>
   !!db.prepare('SELECT 1 FROM usuarios WHERE apelido_chave = ?').get(chave);
 
-/** Devolve o id novo. O hash já vem pronto: escolher como se guarda senha é de contas.mjs. */
+/**
+ * Devolve o id novo. O hash já vem pronto: escolher como se guarda senha é de contas.mjs.
+ *
+ * Toda conta nasce Berserk (`turbo = 1`) desde 28/11/2026, pedido do dono. O padrão da
+ * COLUNA continua 0 de propósito: quem decide é esta linha, num lugar só, e um `INSERT`
+ * escrito noutro canto não vira Berserk por acidente.
+ */
 export function inserir(db, { apelido, chave, senhaHash, criadoEm }) {
   const info = db.prepare(
-    'INSERT INTO usuarios (apelido, apelido_chave, senha_hash, criado_em) VALUES (?, ?, ?, ?)',
+    'INSERT INTO usuarios (apelido, apelido_chave, senha_hash, criado_em, turbo) VALUES (?, ?, ?, ?, 1)',
   ).run(apelido, chave, senhaHash, criadoEm);
   return Number(info.lastInsertRowid);
 }

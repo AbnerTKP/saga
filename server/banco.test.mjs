@@ -71,6 +71,7 @@ const IMPRESSOES = [
   '93906f078740',  // 57 mensagens.bot: o cartão do bot de música
   '6fe331481858',  // 58 urna_votos e urna_eleitores ganham o turno (a tabela é refeita)
   '21d03fa19595',  // 59 garagem_festas e garagem_recordes: a festa preparada e o placar da Navinha
+  'febe497e425e',  // 60 todo mundo Berserk (o dono, 28/11/2026)
 ];
 
 const digital = (sql) => createHash('sha256').update(sql).digest('hex').slice(0, 12);
@@ -173,7 +174,9 @@ test('as colunas acrescentadas depois existem e têm padrão seguro', () => {
   const colunas = db.prepare('PRAGMA table_info(membros)').all();
   const turbo = colunas.find((c) => c.name === 'turbo');
   assert.ok(turbo, 'a coluna turbo sumiu');
-  assert.equal(turbo.dflt_value, '0', 'ninguém pode nascer Turbo por omissão');
+  // Toda conta nasce Berserk desde 28/11/2026, mas quem decide é `repositorios/usuarios.inserir`,
+  // num lugar só: a COLUNA continua 0, para um INSERT escrito noutro canto não dar Berserk por acidente.
+  assert.equal(turbo.dflt_value, '0', 'o padrão da coluna continua 0; quem liga é o inserir');
   assert.ok(colunas.find((c) => c.name === 'id_exibido'), 'a coluna id_exibido sumiu');
 });
 

@@ -434,6 +434,12 @@ export const MIGRACOES = [
      criado_em   INTEGER NOT NULL
    );
    CREATE INDEX garagem_recordes_placar ON garagem_recordes(servidor_id, pontos DESC)`,
+
+  // Todo mundo Berserk (28/11/2026, o dono: "deixe todos como berserk por padrão"). Liga em
+  // quem já existe; quem nasce depois já nasce ligado, em `repositorios/usuarios.inserir`. O
+  // dono da Saga continua podendo tirar de alguém pelo painel, e quem ele tirar continua sem.
+  // 28/11/2026: a produção na 59; esta é a 60.
+  `UPDATE usuarios SET turbo = 1`,
 ];
 
 export function abrirBanco(caminho) {

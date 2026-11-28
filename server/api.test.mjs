@@ -9,6 +9,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { TODAS } from './permissoes.mjs';
+import { LIMITES } from './arquivos.mjs';
 
 let processo, base, pasta;
 // O que o servidor escreveu no console: há testes que conferem o que foi anotado, e o que
@@ -473,9 +474,16 @@ test('sobe foto de perfil e ela passa a ser servida', async () => {
   assert.deepEqual(Buffer.from(await img.arrayBuffer()), PNG);
 });
 
-test('imagem animada é recusada a quem não é Turbo', async () => {
-  const { token } = await sessaoDe('abner');
-  const r = await subir('/eu/banner', token, GIF);
+test('imagem animada é recusada a quem não é Berserk', async () => {
+  // Toda conta nasce Berserk desde 28/11/2026: quem fica sem é porque o dono da Saga tirou,
+  // e a trava da imagem animada tem de continuar valendo para essa pessoa.
+  const dono = await sessaoDe('abner');
+  const bruno = await sessaoDe('bruno');
+  assert.equal(bruno.eu.turbo, true, 'conta nova já nasce Berserk');
+  const tirou = await chamar('POST', '/saga/berserk', { sessao: dono.token, corpo: { alvo: bruno.eu.id, berserk: false } });
+  assert.equal(tirou.status, 200, JSON.stringify(tirou.corpo));
+
+  const r = await subir('/eu/banner', bruno.token, GIF);
   assert.equal(r.status, 403);
   assert.match(r.corpo.error, /Berserk/);
 });
@@ -1375,7 +1383,10 @@ test('arquivo grande demais responde 413 com motivo, e nao derruba a conexao', a
   // registro sobrava so "Error: aborted". Um NAO precisa chegar.
   const { token } = await sessaoDe('abner');
   const sala = (await chamar('GET', '/rooms', { sessao: token })).corpo.rooms.find((r) => r.tipo === 'texto');
-  const gigante = Buffer.alloc(201 * 1024 * 1024, 7);   // acima dos 200 MB
+  // Um MB acima do limite, seja ele qual for: eram 200 MB escritos aqui à mão, e o limite
+  // subiu para 500 em 28/11/2026.
+  const mb = LIMITES.arquivo / 1024 / 1024;
+  const gigante = Buffer.alloc(LIMITES.arquivo + 1024 * 1024, 7);
 
   const r = await fetch(`${base}/mensagens/arquivo?sala=${sala.id}&nome=gigante.zip`, {
     method: 'POST',
@@ -1384,7 +1395,8 @@ test('arquivo grande demais responde 413 com motivo, e nao derruba a conexao', a
   });
   assert.equal(r.status, 413, 'devia ser um 413, nao uma conexao morta');
   const corpo = await r.json();
-  assert.match(corpo.error, /passa de 200 MB/, 'a mensagem precisa dizer o tamanho');
+  assert.match(corpo.error, new RegExp(`passa de ${mb} MB`), 'a mensagem precisa dizer o tamanho');
+  assert.equal(mb, 500, 'o limite pedido pelo dono é 500 MB');
 });
 
 test('arquivo dentro do limite entra, com o nome que a pessoa deu', async () => {

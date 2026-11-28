@@ -2070,6 +2070,12 @@ if (!process.env.SEM_NOTAS) {
 
 servidor.keepAliveTimeout = 60_000;
 servidor.headersTimeout = 65_000;
+// O Node derruba, por padrão, o pedido que leva mais de 5 MINUTOS para chegar inteiro
+// (`requestTimeout`) — e um arquivo de 500 MB numa internet de 10 Mbps de subida leva uns
+// 7. O envio morria no meio com "a conexão caiu", e já acontecia com 200 MB em internet
+// mais lenta. Uma hora cobre 500 MB a ~1,2 Mbps; os cabeçalhos continuam presos aos 65 s
+// do `headersTimeout`, que é o que segura quem abre conexão e não manda nada.
+servidor.requestTimeout = 60 * 60_000;
 
 servidor.listen(PORT, () => {
   console.log(

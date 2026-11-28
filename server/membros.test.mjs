@@ -180,10 +180,10 @@ test('quem não é membro do servidor não entra', () => {
 
 // --- identificador ---------------------------------------------------------
 
-test('ninguém nasce Berserk', () => {
+test('toda conta nasce Berserk (pedido do dono, 28/11/2026)', () => {
   const { db, sid, cria } = cenario();
   const a = cria('abner');
-  assert.equal(buscarMembro(db, sid, a.id).turbo, 0);
+  assert.equal(buscarMembro(db, sid, a.id).turbo, 1);
 });
 
 test('o dono da Saga define e limpa o identificador', () => {
