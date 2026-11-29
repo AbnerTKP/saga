@@ -375,7 +375,15 @@ button.selo-na-linha.assistindo:hover { background: rgba(63,127,224,.32); color:
 .tile { position: relative; background: var(--bg1); border-radius: 10px; overflow: hidden; min-height: 0; display: grid; place-items: center; cursor: pointer; border: 2px solid transparent; transition: border-color .12s; }
 .strip .tile:hover { border-color: var(--bg4); }
 .tile.speaking { border-color: var(--falando); }
-.tile video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+/* O vídeo cobre o quadro POR POSIÇÃO, e não pela grade (29/11/2026). O `.tile` é uma grade
+   de linha automática, e ali o `height: 100%` do vídeo não se resolve contra o quadro: o
+   navegador usava a altura NATURAL da transmissão naquela largura, e o `overflow: hidden`
+   cortava o que passava. Era o "quem assiste vê cortado, dependendo da resolução de quem
+   transmite" — e em tela cheia também, numa tela 16:10 ou 4:3 num monitor 16:9. Medido numa
+   bancada com este CSS, quadro de 640x300: corte de 29 px em cima e embaixo numa 1920x1080,
+   89 numa 1440x1080, 415 num celular em pé; só a ultrawide escapava. Com o vídeo absoluto,
+   as seis entram inteiras. Os controles e o nome vêm DEPOIS dele no quadro, e ficam por cima. */
+.tile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
 /* Preencher corta as bordas em vez de deixar tarja preta: uma tela 16:9 numa janela 16:10
    sempre sobra faixa, e tem quem prefira perder um pedaço a ver a moldura. */
 .tile.preencher video { object-fit: cover; }

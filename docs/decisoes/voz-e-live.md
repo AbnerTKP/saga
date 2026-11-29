@@ -14,6 +14,20 @@ Decisões de `useRoom`, palco, live, quadro flutuante e quem está falando.
 - **1080p e 60 quadros são do Berserk**, e a régua (`qualidades.ts`) vale tanto na
   escolha quanto na hora de transmitir. É trava do app, não do servidor: o LiveKit não
   limita bitrate por participante, então é regra de conduta, não cerca.
+- **A live entra inteira no quadro, qualquer que seja a resolução de quem transmite
+  (29/11/2026).** O dono: "dependendo da resolução que a pessoa tá transmitindo, quem assiste
+  vê cortado" — e em tela cheia também, às vezes. O `.tile` é uma GRADE de linha automática,
+  e ali o `height: 100%` do vídeo não se resolve contra o quadro: o navegador usava a altura
+  natural da transmissão naquela largura, e o `overflow: hidden` cortava o resto. Medido numa
+  bancada com o `styles.css` de verdade (Chrome headless, transmissões feitas em canvas com
+  borda): quadro de 640x300, corte de 29 px em cima e embaixo numa 1920x1080, 49 numa
+  1920x1200, 89 numa 1440x1080, 104 numa 1280x1024 e 415 num celular em pé; só a ultrawide
+  2560x1080 escapava, por ser mais larga que o quadro. Em tela cheia é o mesmo caso: tela
+  16:10 ou 4:3 num monitor 16:9. Hoje o vídeo cobre o quadro por POSIÇÃO (`position:
+  absolute; inset: 0`), fora da conta da grade: as seis entram inteiras, no foco, na grade e
+  na faixa, sem o quadro mudar de tamanho. O "Preencher" dos controles continua cortando de
+  propósito, e fica guardado (`cantinho.preencher`): quem o ligou uma vez vê toda live
+  preenchida. **Não exercido numa call de verdade**: a bancada não tem LiveKit.
 - **Compartilhar a tela é de qualquer um na call (24/11/2026).** De 22/09 a 24/11 foi do
   cargo — a permissão `transmitir`, pedido do dono: "só quem eu autorizar transmite". Ele
   mesmo a tirou: "qualquer um pode". Saiu inteira: a caixinha do editor de cargos, o botão
