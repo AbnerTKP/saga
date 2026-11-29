@@ -21,6 +21,8 @@ type RM = ReturnType<typeof useRoom>;
 
 /** Vazia e sempre a mesma: uma lista nova a cada desenho remontaria o chat à toa. */
 const SEM_LIVES: LiveNoChat[] = [];
+/** O Preencher da live, guardado. Ver por que a chave é esta, e não `cantinho.preencher`, no `Stage`. */
+const CHAVE_DO_PREENCHER = 'cantinho.preencherDaLive';
 
 /**
  * Quem está assistindo a esta transmissão.
@@ -325,12 +327,18 @@ export function Stage({ rm, pessoas, onPessoa, salaAberta, servidorId, chat, meu
   const [imagemAberta, setImagemAberta] = useState<string | null>(null);
   // Preferência de quem assiste, não de quem transmite: uma tela 16:9 numa janela 16:10
   // sobra tarja preta, e tem quem prefira cortar as bordas a ver a faixa.
+  //
+  // A chave mudou de `cantinho.preencher` para esta em 29/11/2026, e de propósito: é o jeito de
+  // DESLIGAR o Preencher uma vez para todo mundo. Enquanto a live cortava sozinha (o vídeo
+  // medido pela grade, até a v0.81.1), quem tentava consertar achava o Preencher e o ligava —
+  // e ele também corta. O dono estava assim: "corta a parte de baixo se não deixa realmente
+  // expandida a tela". A chave antiga fica esquecida no `localStorage`, sem uso.
   const [preencher, setPreencher] = useState(() => {
-    try { return localStorage.getItem('cantinho.preencher') === '1'; } catch { return false; }
+    try { return localStorage.getItem(CHAVE_DO_PREENCHER) === '1'; } catch { return false; }
   });
   const trocarPreencher = useCallback((v: boolean) => {
     setPreencher(v);
-    try { localStorage.setItem('cantinho.preencher', v ? '1' : '0'); } catch { /* sem guardar, volta ao padrão */ }
+    try { localStorage.setItem(CHAVE_DO_PREENCHER, v ? '1' : '0'); } catch { /* sem guardar, volta ao padrão */ }
   }, []);
 
   /**

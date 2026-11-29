@@ -26,8 +26,14 @@ Decisões de `useRoom`, palco, live, quadro flutuante e quem está falando.
   16:10 ou 4:3 num monitor 16:9. Hoje o vídeo cobre o quadro por POSIÇÃO (`position:
   absolute; inset: 0`), fora da conta da grade: as seis entram inteiras, no foco, na grade e
   na faixa, sem o quadro mudar de tamanho. O "Preencher" dos controles continua cortando de
-  propósito, e fica guardado (`cantinho.preencher`): quem o ligou uma vez vê toda live
-  preenchida. **Não exercido numa call de verdade**: a bancada não tem LiveKit.
+  propósito, e fica guardado: quem o ligou uma vez vê toda live preenchida. **Na v0.81.1 o
+  dono continuou vendo corte** — e era o Preencher, lido do `localStorage` dele
+  (`cantinho.preencher = 1`): enquanto a live cortava sozinha, quem tentava consertar achava o
+  Preencher e o ligava, e ele também corta. Por isso a chave mudou para
+  `cantinho.preencherDaLive`: é o jeito de desligá-lo UMA vez para todo mundo, e quem o quiser
+  liga de novo. A regra do `CLAUDE.md` de não renomear chave existe para não zerar o que a
+  pessoa escolheu; aqui zerar é o conserto. **Não exercido numa call de verdade**: a bancada
+  não tem LiveKit.
 - **Compartilhar a tela é de qualquer um na call (24/11/2026).** De 22/09 a 24/11 foi do
   cargo — a permissão `transmitir`, pedido do dono: "só quem eu autorizar transmite". Ele
   mesmo a tirou: "qualquer um pode". Saiu inteira: a caixinha do editor de cargos, o botão
