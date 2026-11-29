@@ -20,8 +20,15 @@ Janela, arranque, captura de tela, assinatura no Mac, overlay. O geral está no 
   instalação; se ela não começar em 20 s, aparece "Entrar sem atualizar". **E a consulta é de 15
   em 15 min, e ao acordar a máquina** (eram 6 h): com a Saga aberta o dia inteiro, versão nova
   só aparecia na abertura seguinte. Baixando ou já baixada, não se pergunta de novo, senão o
-  aviso piscaria de "pronta" para "baixando 0%". **Não exercido**: só uma atualização de
-  verdade, de uma versão com isto para a seguinte, mostra a instalação calada.
+  aviso piscaria de "pronta" para "baixando 0%". **Exercido pelo dono na 0.81.0 → 0.81.1**: sem
+  a janela do instalador, e a Saga voltou sozinha (`--updated`) — mas com 10 a 20 s de NADA na
+  tela no meio, e ele cobrou: "eu queria a do próprio Saga". Daí `telaDeInstalacao.ts`: uma
+  janela WPF aberta por um PowerShell escondido, desenhada como a `TelaDeAtualizacao`, que fica
+  na tela enquanto o instalador troca o programa e se fecha quando aparece a janela de uma Saga
+  aberta depois dela (ou em 2 min). A Saga só fecha quando ela já apareceu (até 10 s; medido de
+  2,4 a 7,9 s). **Não `detached`**: medido, o PowerShell sem console fecha em meio segundo sem
+  janela. **Não exercida numa atualização de verdade**: a janela, o fechar sozinha e o
+  antivírus dos amigos com um PowerShell aberto pela Saga só se veem na próxima versão.
 - **Abrir junto com o Windows nasce ligado, e é uma chave que a pessoa desliga.** O app
   existe para você estar lá, então o padrão é abrir; quem não quiser desliga em "Sua
   conta". Mas ligar sozinho acontece UMA vez, na primeira abertura do app instalado no

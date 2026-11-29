@@ -1,5 +1,6 @@
 import { app, BrowserWindow, ipcMain, powerMonitor, shell } from 'electron';
 import { autoUpdater } from 'electron-updater';
+import { mostrarTelaDeInstalacao } from './telaDeInstalacao';
 
 // Repositório público no GitHub onde os instaladores são publicados (Releases).
 // Formato: "usuario/repositorio". Precisa ser o mesmo de electron-builder.yml → publish.
@@ -94,8 +95,13 @@ export function setupUpdates(win: BrowserWindow, mostrarJanela: () => void = () 
   // Sem a janela do instalador (28/11/2026, pedido do dono: "o Discord faz tão bonitinho
   // usando a própria interface"). `quitAndInstall()` sem argumentos roda o NSIS COM a
   // janela de "Instalando a Saga"; `(true, true)` passa `/S --force-run` — instala calado
-  // e abre a Saga de volta. Quem fala com a pessoa no meio é a nossa tela de "Reiniciando…".
-  ipcMain.handle('update:install', () => autoUpdater.quitAndInstall(true, true));
+  // e abre a Saga de volta. Quem fala com a pessoa no meio é a nossa tela de "Reiniciando…", e,
+  // enquanto o instalador troca o programa, a tela de `telaDeInstalacao.ts` — sem ela não
+  // aparecia nada por 10 a 20 segundos (o dono, na v0.81.1).
+  ipcMain.handle('update:install', async () => {
+    await mostrarTelaDeInstalacao(ultimo.version ?? '');
+    autoUpdater.quitAndInstall(true, true);
+  });
   ipcMain.handle('open:external', (_e, url: string) => {
     if (/^https:\/\//.test(url)) shell.openExternal(url);
   });
