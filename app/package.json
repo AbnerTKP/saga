@@ -6,6 +6,8 @@
   "private": true,
   "main": "./out/main/index.js",
   "author": "Amigos",
+  "homepage": "https://abnertkp.github.io/saga/",
+  "desktopName": "saga.desktop",
   "scripts": {
     "dev": "electron-vite dev",
     "build": "electron-vite build",

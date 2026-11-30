@@ -60,7 +60,12 @@ linux:
   executableName: saga
   synopsis: Voz, vídeo e tela entre amigos
   # O .deb exige um responsável com e-mail. É o mesmo endereço público dos commits do dono.
+  # E exige a `homepage` do package.json: sem ela, o build da v0.82.0 parou em "Please specify
+  # project homepage" — depois de já ter subido o AppImage, e antes do .deb e do latest-linux.yml.
   maintainer: AbnerTKP <49963560+AbnerTKP@users.noreply.github.com>
+  # O `desktopName` do package.json é o que o Electron usa como WM_CLASS no Linux: sem ele, o
+  # ambiente gráfico não liga a janela aberta ao atalho do menu (ícone genérico na barra).
+  syncDesktopName: true
 appImage:
   artifactName: Saga-${version}.AppImage
 deb:
