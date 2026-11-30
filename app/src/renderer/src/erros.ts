@@ -33,8 +33,21 @@ const NOMES_DE_MIXAGEM =
 // separados porque instalar um deles é a saída que a gente recomenda nesse caso.
 const NOMES_DE_CABO_VIRTUAL = /cable output|vb-?audio|voicemeeter|virtual audio|\bvac\b/i;
 
+// No Linux é o "monitor" de cada saída do PulseAudio (e do PipeWire, que fala a mesma língua):
+// "Monitor of Built-in Audio Analog Stereo", ou "Monitor de …" com o sistema em português. Lá
+// ele é o ÚNICO caminho do som do sistema na transmissão — o loopback do Chromium não existe
+// no Linux (30/11/2026).
+const NOMES_DE_MONITOR = /^monitor (of|de|da|do) /i;
+
 export const pareceMixagemDoSistema = (rotulo: string) =>
-  NOMES_DE_MIXAGEM.test(rotulo ?? '') || NOMES_DE_CABO_VIRTUAL.test(rotulo ?? '');
+  NOMES_DE_MIXAGEM.test(rotulo ?? '') || NOMES_DE_CABO_VIRTUAL.test(rotulo ?? '') || NOMES_DE_MONITOR.test(rotulo ?? '');
+
+/** No Linux, quando não há monitor nenhum para levar o som junto da tela. */
+export function explicarFalhaDeAudioNoLinux(): string {
+  return 'Compartilhando sem o som do sistema: no Linux ele vai pela entrada "Monitor" do PulseAudio '
+    + 'ou do PipeWire, e nenhuma apareceu. Confira no controle de volume (pavucontrol) se há um '
+    + '"Monitor of…" na lista de entradas.';
+}
 
 /**
  * A Electron avisa, na documentação do `desktopCapturer`, que uma captura de áudio

@@ -50,6 +50,18 @@ test('reconhece também os cabos virtuais', () => {
   }
 });
 
+test('no Linux, reconhece o monitor do PulseAudio e do PipeWire, em inglês e em português', () => {
+  for (const nome of [
+    'Monitor of Built-in Audio Analog Stereo',
+    'Monitor de Áudio interno Estéreo analógico',
+    'Monitor of HD Audio Controller Digital Stereo (HDMI)',
+  ]) {
+    assert.equal(pareceMixagemDoSistema(nome), true, nome);
+  }
+  // Microfone com "monitor" no meio do nome não é monitor de saída.
+  assert.equal(pareceMixagemDoSistema('Microfone do Monitor LG (USB)'), false);
+});
+
 test('não confunde microfone comum com mixagem', () => {
   // Publicar o microfone como se fosse o áudio da transmissão seria pior que não ter
   // áudio: entregaria a voz da pessoa duplicada, e ela nem saberia.

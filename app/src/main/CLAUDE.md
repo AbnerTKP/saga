@@ -310,6 +310,31 @@ Janela, arranque, captura de tela, assinatura no Mac, overlay. O geral está no 
   pelo hash. Exercido de ponta a ponta com o LoL do dono aberto: 2,5 KB, e a outra conta recebeu o
   arquivo certo.
 
+## Linux (30/11/2026)
+
+Pedido do dono: "preciso do Saga para Linux também". **Nada disto foi exercido num Linux**: este
+PC é Windows, e o build de Linux só roda no CI, na próxima tag. O que se decidiu, e por quê:
+
+- **Dois formatos** (`electron-builder.yml › linux`): **.deb** para Ubuntu, Mint e Debian — entra no
+  menu e o electron-builder configura o sandbox do Chromium na instalação; e **AppImage** para o
+  resto, que é o único que o electron-updater troca sozinho (`latest-linux.yml`). No Ubuntu 24.04 o
+  AppImage de app Electron costuma nem abrir (o AppArmor barra o sandbox sem setuid); por isso o
+  botão da página de download é o .deb, e o AppImage fica nos passos.
+- **Atualização**: AppImage pelo mesmo caminho do Windows (`process.env.APPIMAGE`); .deb pelo do
+  Mac — avisa e abre o download do .deb, porque trocar pacote do sistema pede senha de administrador.
+- **A janela tem a moldura do sistema**, não a `BarraDaJanela`: cada ambiente gráfico trata janela
+  sem moldura de um jeito (no Wayland, sem borda de esticar), e não há como conferir todos.
+- **"Abrir junto com o sistema" some** (`podeAbrirComOSistema`): o `setLoginItemSettings` não faz
+  nada no Linux, e a chave voltaria sozinha a desligada.
+- **O som da transmissão vai pelo "Monitor of …" do PulseAudio/PipeWire.** O loopback do Chromium
+  não existe no Linux, então lá se pula direto para a tela sem som e o plano B de sempre
+  (`tentarMixagemDoSistema`), que agora reconhece o monitor (`erros.ts`, testado em inglês e em
+  português). No Wayland a escolha da tela passa pelo seletor do próprio sistema (PipeWire).
+- **"Jogando…" não existe no Linux**: a atividade devolve "nenhum programa" e não quebra. O Steam
+  de Linux tem o mesmo `registry.vdf` do Mac, e é por ali que daria para fazer depois.
+- O bot de música já tinha o binário de Linux do yt-dlp. O overlay da live abre, mas o clique que
+  atravessa (`forward`) é só Windows e Mac.
+
 ## A limitação que caiu sem ser atacada
 
 Numa das cinco máquinas (Windows 11 25H2, headset USB Logitech como único dispositivo de

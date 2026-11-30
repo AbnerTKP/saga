@@ -47,8 +47,13 @@ export function deveLigarSozinho(o: { plataforma: string; empacotado: boolean; j
  *   pode dizer "ligado" — a chave mentiria. O jeito da Store é a tarefa de arranque
  *   declarada no pacote, que abre sem o `--ao-iniciar`, e não foi exercido num Windows.
  */
-export function podeAbrirComOSistema(o: { empacotado: boolean; loja: boolean }): boolean {
-  return o.empacotado && !o.loja;
+/**
+ * No Linux o Electron não sabe abrir junto com o sistema (`setLoginItemSettings` não faz nada
+ * lá, 30/11/2026): mostrar a chave seria oferecer o que não acontece — ela voltaria sozinha a
+ * desligada a cada clique. Sem dizer a plataforma, vale o de antes.
+ */
+export function podeAbrirComOSistema(o: { empacotado: boolean; loja: boolean; plataforma?: string }): boolean {
+  return o.empacotado && !o.loja && o.plataforma !== 'linux';
 }
 
 // Em texto e com data, na pasta de dados do app: quem abrir entende sem ferramenta nenhuma.

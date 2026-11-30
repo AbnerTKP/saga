@@ -33,6 +33,8 @@ test('no pacote da Microsoft Store a chave não existe, e nada se liga sozinho',
   assert.equal(podeAbrirComOSistema({ empacotado: true, loja: true }), false);
   assert.equal(podeAbrirComOSistema({ empacotado: true, loja: false }), true);
   assert.equal(podeAbrirComOSistema({ empacotado: false, loja: false }), false, 'desenvolvimento');
+  assert.equal(podeAbrirComOSistema({ empacotado: true, loja: false, plataforma: 'linux' }), false, 'o Electron não abre junto com o sistema no Linux');
+  assert.equal(podeAbrirComOSistema({ empacotado: true, loja: false, plataforma: 'darwin' }), true);
   assert.equal(deveLigarSozinho({ plataforma: 'win32', empacotado: true, jaDecidiu: false, loja: true }), false);
 });
 

@@ -42,6 +42,31 @@ dmg:
     - { x: 130, y: 220 }
     - { x: 410, y: 220, type: link, path: /Applications }
 
+# Linux (30/11/2026, pedido do dono). Dois formatos, cada um por um motivo:
+# - AppImage: roda em qualquer distribuição sem instalar, e é o único de Linux que o
+#   electron-updater atualiza sozinho (é o latest-linux.yml). É o caminho de quem não usa
+#   Debian/Ubuntu.
+# - .deb: Ubuntu, Mint e Debian. Entra no menu do sistema e o electron-builder configura o
+#   sandbox do Chromium na instalação — no Ubuntu 24.04 o AppImage de app Electron costuma
+#   nem abrir por causa dele (o AppArmor barra o sandbox sem setuid). Não se atualiza
+#   sozinho: a Saga avisa e abre o download, como no Mac.
+# O nome do pacote e do executável é `saga`, e não `app` (o `name` do package.json): é o que
+# aparece no `apt` e no menu.
+linux:
+  target:
+    - { target: AppImage, arch: [x64] }
+    - { target: deb, arch: [x64] }
+  category: Network
+  executableName: saga
+  synopsis: Voz, vídeo e tela entre amigos
+  # O .deb exige um responsável com e-mail. É o mesmo endereço público dos commits do dono.
+  maintainer: AbnerTKP <49963560+AbnerTKP@users.noreply.github.com>
+appImage:
+  artifactName: Saga-${version}.AppImage
+deb:
+  packageName: saga
+  artifactName: saga_${version}_amd64.deb
+
 win:
   target:
     - { target: nsis, arch: [x64] }

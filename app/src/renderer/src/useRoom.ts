@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { anotar } from './registro';
-import { explicarFalhaDeAudio, explicarTelaMuda, pareceMixagemDoSistema } from './erros';
+import { explicarFalhaDeAudio, explicarFalhaDeAudioNoLinux, explicarTelaMuda, pareceMixagemDoSistema } from './erros';
 import { VOLUME, textoDosVolumes, volumeGuardado, volumesGuardados } from './volume';
 import { qualidadeValida, prioridadeDe, type Qualidade } from './qualidades';
 import { criarAvisos } from './avisos';
@@ -908,7 +908,12 @@ export function useRoom(souBerserk = false, aoChegarAlguem?: (nome: string) => v
     // novo, e cair de modo em modo faria a pessoa escolher a tela três vezes. O som lá é a
     // caixinha "compartilhar áudio" do próprio seletor; o modo não muda nada.
     const naWeb = window.desktop.platform === 'web';
-    const modos: ModoDeAudio[] = !audio ? ['nao']
+    // No Linux o Chromium não captura o som do sistema pelo loopback (só Windows e Mac): lá
+    // se vai direto à tela sem som e, em seguida, à entrada de "monitor" do PulseAudio/PipeWire
+    // (`tentarMixagemDoSistema`). Tentar os loopbacks antes só gastaria tentativas — e no
+    // Wayland cada uma pode reabrir o seletor de tela do sistema.
+    const noLinux = window.desktop.platform === 'linux';
+    const modos: ModoDeAudio[] = !audio || noLinux ? ['nao']
       : naWeb ? ['loopback']
       : sourceId && window.desktop.platform === 'win32'
         ? ['loopbackWithoutChrome', 'loopback', 'loopbackWithMute', 'nao']
@@ -970,9 +975,14 @@ export function useRoom(souBerserk = false, aoChegarAlguem?: (nome: string) => v
           // O loopback do Chromium foi recusado. Tenta a porta dos fundos: capturar o
           // áudio da saída pela entrada "Mixagem estéreo", quando a máquina tiver uma.
           const pelaMixagem = await tentarMixagemDoSistema();
-          avisar('aviso', pelaMixagem
-            ? 'Compartilhando com o áudio pela "Mixagem estéreo", já que o caminho normal foi recusado por este computador.'
-            : explicarFalhaDeAudio(ultimoMotivo));
+          // No Linux o monitor É o caminho normal: avisar só quando ele não existe.
+          if (noLinux) {
+            if (!pelaMixagem) avisar('aviso', explicarFalhaDeAudioNoLinux());
+          } else {
+            avisar('aviso', pelaMixagem
+              ? 'Compartilhando com o áudio pela "Mixagem estéreo", já que o caminho normal foi recusado por este computador.'
+              : explicarFalhaDeAudio(ultimoMotivo));
+          }
         }
         pararMedicoes();
         anotarComoEstaSaindo(10);

@@ -21,8 +21,9 @@ capturarErrosGlobais();
 // No Windows a barra da janela é do app e fica ACIMA de toda tela — atualização, entrada,
 // tela inicial e o app —, por isso ela mora aqui e não em cada uma delas. No Mac não há
 // nada a acrescentar: a faixa de lá continua dentro do App, com os botões do sistema. No
-// navegador não há janela nenhuma para minimizar ou fechar: a aba é do navegador.
-const barraPropria = window.desktop.platform !== 'darwin' && window.desktop.platform !== 'web';
+// navegador não há janela nenhuma para minimizar ou fechar: a aba é do navegador. No Linux a
+// janela tem a moldura do sistema (ver `titleBarStyle` no processo principal), com os botões dela.
+const barraPropria = window.desktop.platform === 'win32';
 
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

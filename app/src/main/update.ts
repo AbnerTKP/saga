@@ -119,7 +119,11 @@ export function setupUpdates(win: BrowserWindow, mostrarJanela: () => void = () 
     if (ultimo.fase === 'procurando') enviar({ fase: 'nenhuma' });
   }, LIMITE_DA_CONSULTA);
 
-  if (process.platform === 'win32') {
+  // No Linux, só o AppImage se troca sozinho (o electron-updater sabe onde ele mora pelo
+  // `APPIMAGE` do ambiente). O .deb cai no caminho do Mac, logo abaixo: avisa e abre o
+  // download — trocar um pacote do sistema pede a senha do administrador.
+  const seAtualizaSozinho = process.platform === 'win32' || (process.platform === 'linux' && !!process.env.APPIMAGE);
+  if (seAtualizaSozinho) {
     autoUpdater.autoDownload = true;
     autoUpdater.autoInstallOnAppQuit = true;
 
@@ -148,7 +152,9 @@ export function setupUpdates(win: BrowserWindow, mostrarJanela: () => void = () 
   }
 
   // macOS: o app não é assinado pela Apple, então não pode se substituir sozinho.
-  // Avisa e abre o download; quem arrasta por cima é a pessoa.
+  // Avisa e abre o download; quem arrasta por cima é a pessoa. O .deb do Linux vem por aqui
+  // também, com o link do .deb no lugar do .dmg.
+  const pacote = process.platform === 'linux' ? '.deb' : '.dmg';
   const consultar = async (inicial: boolean) => {
     try {
       const r = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
@@ -158,8 +164,8 @@ export function setupUpdates(win: BrowserWindow, mostrarJanela: () => void = () 
       const j = (await r.json()) as { tag_name: string; html_url: string; assets?: { name: string; browser_download_url: string }[] };
       const v = String(j.tag_name).replace(/^v/, '');
       if (!maisNova(v, app.getVersion())) { enviar({ fase: 'nenhuma' }); return; }
-      const dmg = (j.assets ?? []).find((a) => a.name.endsWith('.dmg'));
-      enviar({ fase: 'aviso', version: v, url: dmg?.browser_download_url ?? j.html_url });
+      const arquivo = (j.assets ?? []).find((a) => a.name.endsWith(pacote));
+      enviar({ fase: 'aviso', version: v, url: arquivo?.browser_download_url ?? j.html_url });
     } catch (e) {
       // Sem internet na abertura não é motivo para segurar ninguém.
       if (inicial) enviar({ fase: 'nenhuma' });

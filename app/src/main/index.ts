@@ -293,7 +293,10 @@ function createWindow() {
     // No Mac os botões continuam os do sistema, por cima da faixa do app. No Windows a
     // barra inteira é nossa (`BarraDaJanela`): 'hidden' sem `titleBarOverlay` tira a do
     // sistema e mantém a borda de esticar, a sombra e o encaixe arrastando até o topo.
-    titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'hidden',
+    // No Linux fica a moldura do sistema (30/11/2026): cada ambiente gráfico trata janela
+    // sem moldura de um jeito — no Wayland, sem a borda de esticar —, e lá não há como
+    // conferir todos. A moldura do sistema funciona em todos.
+    titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : process.platform === 'win32' ? 'hidden' : 'default',
     autoHideMenuBar: true,
     webPreferences: {
       /**
@@ -609,7 +612,7 @@ app.whenReady().then(async () => {
   // o Electron, e o que se gravaria no arranque não é a Saga de ninguém — e no pacote da
   // Microsoft Store (ver `podeAbrirComOSistema`).
   const loja = !!process.windowsStore;
-  const disponivel = podeAbrirComOSistema({ empacotado: app.isPackaged, loja });
+  const disponivel = podeAbrirComOSistema({ empacotado: app.isPackaged, loja, plataforma: process.platform });
   ipcMain.handle('inicio:estado', () => ({
     disponivel,
     loja,

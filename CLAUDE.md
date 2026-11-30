@@ -1,6 +1,6 @@
 # Saga
 
-App de desktop (Windows e Mac) estilo Discord para um grupo de amigos: contas com cargos
+App de desktop (Windows, Mac e, desde 30/11/2026, Linux) estilo Discord para um grupo de amigos: contas com cargos
 que o dono desenha, salas de voz e de texto, câmera, compartilhamento de tela, soundboard,
 perfis com GIF e vários servidores. Hoje, ~5 pessoas num servidor.
 
