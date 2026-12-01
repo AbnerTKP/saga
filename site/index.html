@@ -202,14 +202,17 @@
           <span class="peso" id="mac-peso">imagem .dmg</span>
         </span>
       </a>
-      <!-- Linux (30/11/2026): o botão baixa o .deb (Ubuntu, Mint, Debian), que instala no menu e
-           configura o sandbox do Chromium; o AppImage, para as outras distribuições, fica nos
-           passos de "Na primeira vez", com o link dele. -->
+      <!-- Linux (30/11/2026): o botão baixa o AppImage, que abre em qualquer distribuição —
+           inclusive nas imutáveis, como o Bazzite do dono, onde .deb nenhum entra — e se
+           atualiza sozinho. O navegador não diz qual é a distribuição, então o botão é o que
+           serve para todas; o .deb fica nos passos de "Na primeira vez", para quem prefere o
+           pacote no Ubuntu, Mint ou Debian. Começou ao contrário, com o .deb no botão: no
+           Bazzite isso era um botão que não servia, e o AppImage escondido num passo. -->
       <a class="botao" id="linux" href="https://github.com/AbnerTKP/saga/releases/latest" rel="noopener">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="m7 10 3 2.5L7 15"/><path d="M12.5 15H17"/></svg>
         <span>
           <span class="rotulo">Baixar para Linux</span>
-          <span class="peso" id="linux-peso">pacote .deb</span>
+          <span class="peso" id="linux-peso">AppImage, qualquer distribuição</span>
         </span>
       </a>
     </div>
@@ -347,10 +350,13 @@
           Linux
         </h3>
         <ol>
-          <li>No Ubuntu, Mint ou Debian, instale o <kbd>.deb</kbd> que você baixou:
-              <kbd>sudo apt install ./saga_*.deb</kbd>. A Saga aparece no menu de aplicativos.</li>
-          <li>Em outra distribuição, use o <a id="appimage" href="https://github.com/AbnerTKP/saga/releases/latest" rel="noopener">AppImage</a>:
-              marque como executável (<kbd>chmod +x Saga-*.AppImage</kbd>) e abra. Esse se atualiza sozinho.</li>
+          <li>O AppImage abre em qualquer distribuição, sem instalar — Bazzite, Fedora, SteamOS,
+              Arch, Ubuntu. Marque como executável (nas <kbd>Propriedades › Permissões</kbd> do arquivo,
+              ou <kbd>chmod +x Saga-*.AppImage</kbd>) e abra com dois cliques. Ele se atualiza sozinho.</li>
+          <li>Para ela aparecer no menu de aplicativos, abra o AppImage pelo <kbd>Gear Lever</kbd>
+              (no Bazzite, fica no Bazaar). Prefere pacote? No Ubuntu, Mint ou Debian há o
+              <a id="deb" href="https://github.com/AbnerTKP/saga/releases/latest" rel="noopener">.deb</a>:
+              <kbd>sudo apt install ./saga_*.deb</kbd>.</li>
           <li>O som do que você compartilha vai pela entrada <kbd>Monitor</kbd> do PulseAudio ou do PipeWire,
               que já vem no sistema.</li>
         </ol>
@@ -378,7 +384,7 @@
   var ua = navigator.userAgent;
   var ehMac = /Mac|iPhone|iPad|iPod/.test(ua);
   var ehWin = /Windows|Win32|Win64/.test(ua);
-  // O Android também diz "Linux" no navegador, e não é para ele o .deb.
+  // O Android também diz "Linux" no navegador, e não é para ele o AppImage.
   var ehLinux = /Linux|X11/.test(ua) && !/Android/.test(ua);
 
   // O sistema de quem está lendo vem primeiro, e em destaque. Quem não é nenhum dos três
@@ -433,18 +439,19 @@
         mac.href = dmg.asset.browser_download_url;
         document.getElementById('mac-peso').textContent = 'imagem .dmg · ' + mb(dmg.asset.size);
       }
-      if (deb) {
-        linux.href = deb.asset.browser_download_url;
-        document.getElementById('linux-peso').textContent = 'pacote .deb · ' + mb(deb.asset.size);
+      if (appimage) {
+        linux.href = appimage.asset.browser_download_url;
+        document.getElementById('linux-peso').textContent = 'AppImage · ' + mb(appimage.asset.size);
       }
-      if (appimage) document.getElementById('appimage').href = appimage.asset.browser_download_url;
+      if (deb) document.getElementById('deb').href = deb.asset.browser_download_url;
 
       // A linha da versão fala do botão em destaque: é o que a pessoa vai clicar.
-      var meu = (ehMac ? dmg : ehLinux ? deb : exe) || exe || dmg || deb;
+      var meu = (ehMac ? dmg : ehLinux ? appimage : exe) || exe || dmg || appimage;
       if (!meu) return;
       var quando = dia(meu.rel.published_at);
-      // Quase sempre são a mesma; quando um build atrasa, dizer é melhor que esconder.
-      var atrasado = [exe, dmg, deb].filter(function (o) { return o && o.rel.tag_name !== meu.rel.tag_name; })[0];
+      // Quase sempre são a mesma; quando um build atrasa, dizer é melhor que esconder. O .deb
+      // não entra: é a alternativa dos passos, não um botão.
+      var atrasado = [exe, dmg, appimage].filter(function (o) { return o && o.rel.tag_name !== meu.rel.tag_name; })[0];
       var nota = atrasado ? ' · algum sistema ainda está na ' + atrasado.rel.tag_name : '';
       document.getElementById('versao').innerHTML =
         '<strong style="color:var(--suave);font-weight:600">' + (meu.rel.tag_name || '') + '</strong>'

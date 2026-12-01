@@ -43,13 +43,12 @@ dmg:
     - { x: 410, y: 220, type: link, path: /Applications }
 
 # Linux (30/11/2026, pedido do dono). Dois formatos, cada um por um motivo:
-# - AppImage: roda em qualquer distribuição sem instalar, e é o único de Linux que o
-#   electron-updater atualiza sozinho (é o latest-linux.yml). É o caminho de quem não usa
-#   Debian/Ubuntu.
-# - .deb: Ubuntu, Mint e Debian. Entra no menu do sistema e o electron-builder configura o
-#   sandbox do Chromium na instalação — no Ubuntu 24.04 o AppImage de app Electron costuma
-#   nem abrir por causa dele (o AppArmor barra o sandbox sem setuid). Não se atualiza
-#   sozinho: a Saga avisa e abre o download, como no Mac.
+# - AppImage: o principal. Roda em qualquer distribuição sem instalar — inclusive nas
+#   imutáveis (Bazzite, que é a do dono, Fedora Atomic, SteamOS), onde .deb e .rpm não
+#   entram —, e é o único de Linux que o electron-updater atualiza sozinho (é o
+#   latest-linux.yml). Vai com o runtime estático: ver `toolsets.appimage`, no fim.
+# - .deb: Ubuntu, Mint e Debian, para quem prefere o pacote no `apt`. Entra no menu do
+#   sistema sozinho. Não se atualiza sozinho: a Saga avisa e abre o download, como no Mac.
 # O nome do pacote e do executável é `saga`, e não `app` (o `name` do package.json): é o que
 # aparece no `apt` e no menu.
 linux:
@@ -107,3 +106,14 @@ appx:
 
 toolsets:
   nsis: "1.2.1"
+  # O runtime ESTÁTICO do AppImage (o "type2-runtime"), e não o padrão "0.0.0". O padrão é o
+  # runtime antigo, que precisa da libfuse.so.2 no computador de quem abre — e o FUSE 2 está
+  # saindo das distribuições: o Fedora Atomic, base do Bazzite, tem proposta aberta para
+  # tirá-lo de todas as imagens, e o Bazzite hoje o traz por conta própria. Sem ela o AppImage
+  # não abre e não diz por quê a quem deu dois cliques. O estático não depende de FUSE 2. A
+  # documentação do electron-builder 26 o recomenda para todo projeto ("1.0.3", beta) e diz que
+  # ele vira o padrão na v27.
+  # O AppRun dos dois confere se o sistema deixa criar user namespace (`unshare -Ur true`) e,
+  # se não deixa — o Ubuntu 24.04, com o AppArmor —, abre com `--no-sandbox` em vez de não
+  # abrir. Compressão: zstd (o estático não faz xz).
+  appimage: "1.0.3"

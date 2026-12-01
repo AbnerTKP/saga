@@ -168,7 +168,7 @@ jobs:
             '' \
             '**Mac:** baixe o `.dmg` e arraste para Aplicativos. Na primeira vez, abra pelo menu **Ajustes do Sistema › Privacidade e Segurança › Abrir Mesmo Assim**.' \
             '' \
-            '**Linux:** no Ubuntu, Mint ou Debian, baixe o `.deb` e instale com `sudo apt install ./saga_*.deb`. Em outra distribuição, baixe o `.AppImage`, marque como executável (`chmod +x Saga-*.AppImage`) e abra — esse se atualiza sozinho.' \
+            '**Linux:** baixe o `.AppImage` — abre em qualquer distribuição (Bazzite, Fedora, SteamOS, Arch, Ubuntu) e se atualiza sozinho. Marque como executável (nas Propriedades do arquivo, ou `chmod +x Saga-*.AppImage`) e abra; para ela aparecer no menu, abra pelo Gear Lever. Prefere pacote no Ubuntu, Mint ou Debian? Baixe o `.deb` e instale com `sudo apt install ./saga_*.deb`.' \
             '' \
             'Ao abrir, o endereço do servidor já vem preenchido: crie a conta com um apelido e uma senha suas.' \
             > notas.md

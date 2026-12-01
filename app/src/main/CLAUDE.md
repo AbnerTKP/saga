@@ -315,11 +315,22 @@ Janela, arranque, captura de tela, assinatura no Mac, overlay. O geral está no 
 Pedido do dono: "preciso do Saga para Linux também". **Nada disto foi exercido num Linux**: este
 PC é Windows, e o build de Linux só roda no CI, na próxima tag. O que se decidiu, e por quê:
 
-- **Dois formatos** (`electron-builder.yml › linux`): **.deb** para Ubuntu, Mint e Debian — entra no
-  menu e o electron-builder configura o sandbox do Chromium na instalação; e **AppImage** para o
-  resto, que é o único que o electron-updater troca sozinho (`latest-linux.yml`). No Ubuntu 24.04 o
-  AppImage de app Electron costuma nem abrir (o AppArmor barra o sandbox sem setuid); por isso o
-  botão da página de download é o .deb, e o AppImage fica nos passos.
+- **Dois formatos** (`electron-builder.yml › linux`), e o **AppImage é o principal**: abre em
+  qualquer distribuição, inclusive nas imutáveis (o dono usa **Bazzite**, onde .deb nenhum entra), e
+  é o único que o electron-updater troca sozinho (`latest-linux.yml`). O **.deb** fica para quem
+  prefere pacote no Ubuntu, Mint e Debian. A primeira versão fez o contrário — o .deb no botão da
+  página e o AppImage escondido num passo — e o dono, no Bazzite, não achou o que baixar.
+- **O AppImage vai com o runtime estático** (`toolsets.appimage: "1.0.3"`). O padrão do
+  electron-builder 26 é o runtime antigo, que precisa da `libfuse.so.2` em quem abre; o FUSE 2 está
+  saindo das distribuições (proposta aberta no Fedora Atomic, base do Bazzite). O AppRun confere o
+  user namespace (`unshare -Ur true`) e abre com `--no-sandbox` só quando o sistema o barra — é o
+  caso do Ubuntu 24.04, onde o AppImage de Electron antes nem abria.
+- **No menu, só pelo Gear Lever** (no Bazaar do Bazzite): o AppImage não se integra sozinho. O
+  que importa para o atalho sobreviver à atualização é o NOME do arquivo (`AppImageUpdater.doInstall`,
+  conferido no electron-updater 6.8.9): sem versão no nome, o novo sobrescreve o velho no lugar;
+  com versão (o de fábrica, `Saga-0.83.0.AppImage`), o novo ganha o nome novo e o velho some — e
+  um atalho que apontasse para o velho quebraria. **Não conferido**: que nome o Gear Lever dá ao
+  arquivo que ele guarda, e portanto se o atalho dele sobrevive à primeira atualização.
 - **Atualização**: AppImage pelo mesmo caminho do Windows (`process.env.APPIMAGE`); .deb pelo do
   Mac — avisa e abre o download do .deb, porque trocar pacote do sistema pede senha de administrador.
 - **A janela tem a moldura do sistema**, não a `BarraDaJanela`: cada ambiente gráfico trata janela
