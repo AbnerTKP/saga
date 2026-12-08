@@ -73,8 +73,8 @@ O que foi medido e o que não foi exercido, por funcionalidade. Quando o dono co
   call" e se o LiveKit para mesmo de mandar a imagem com "Só o som" e com a live fora da tela (lido
   no código do livekit-client, não medido); a bateria e os dados num uso longo; a aba em segundo
   plano (o navegador pode congelar a call com a tela apagada); o Safari do iPhone em geral
-  (zoom dos campos, tela cheia da live, o campo de escrever crescendo); a publicação no Pages pelo
-  `release.yml`, que só roda na próxima tag. **Depois (13/10/2026)**: no celular, tocar em quem está
+  (zoom dos campos, tela cheia da live, o campo de escrever crescendo). A publicação no Pages saiu
+  em 08/12/2026, junto com a página de download: a Saga do navegador está fora do ar. **Depois (13/10/2026)**: no celular, tocar em quem está
   numa sala de voz entra na call (conferido com toque de verdade, numa bancada); e no iPhone a call
   toca pela Web Audio para sair no alto-falante — não exercido: tem de sair no alto-falante com o
   microfone aberto, e o volume de cada pessoa e o fone desligado têm de continuar valendo.

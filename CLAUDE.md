@@ -39,9 +39,9 @@ server/   Node puro + SQLite + LiveKit (o que fica no ar 24 h)
 |---|---|
 | Servidor | `76.13.225.79:3001` (VPS Hostinger, Ubuntu 24.04, root por chave SSH) |
 | Arquivos | `/root/server`, compose `docker-compose.ip.yml`, banco em `/dados` |
-| Repositório | `AbnerTKP/saga`, link fixo `/releases/latest` |
+| Repositório | `AbnerTKP/saga`, link fixo `/releases/latest`. **É ali que os amigos baixam** desde 08/12/2026: o `README.md` tem o "Baixar" e a política de privacidade é o `PRIVACIDADE.md` |
 | Dono | apelido `TKP` |
-| Saga no navegador | `https://abnertkp.github.io/saga/app/`, no GitHub Pages, no mesmo endereço da página de download (que tem o entrar). Sobe **com a versão**, pelo job `pagina` do `release.yml` — nunca a cada push. Ver `docs/decisoes/navegador-e-celular.md` |
+| Saga no navegador | **fora do ar desde 08/12/2026.** Morava no GitHub Pages (`abnertkp.github.io/saga/app/`), junto da página de download, e o dono tirou o Pages. O código (`web/`, `build:web`) continua; falta um lugar para servi-la. Ver `docs/decisoes/navegador-e-celular.md` |
 | Chave do Giphy | `GIPHY_KEY` no `.env` da VPS; vazio desliga a busca sem quebrar nada |
 | E-mail (Resend) | `RESEND_KEY` + `EMAIL_DE` no `.env` da VPS; vazios, a Saga não pede e-mail a ninguém. **Desligado desde que nasceu (17/09/2026): a conta do Resend não tem domínio verificado** e, assim, só entrega no e-mail do dono — ligar antes disso trava o grupo inteiro fora. Ver `server/CLAUDE.md`, "O e-mail da conta" |
 | Senha do grupo | **não existe mais** — `APP_PASSWORD` ficou no `.env` sem uso |
@@ -177,7 +177,7 @@ errado":
 | Chat, anexos, apagar mensagem, conversas privadas e amigos na tela (`Chat`, `useChat`, `TelaDeAmigos`) | `docs/decisoes/chat-e-conversas.md` | não — leia |
 | Xadrez, Dama, Catan, a Garagem e o menu de jogos, app e servidor (`xadrez`, `dama`, `TabuleiroDaDama`, `catan`, `desenhoDoCatan`, `garagem`, `desenhoDaGaragem`, `jogos.mjs`, `dama.mjs`, `catan.mjs`, `catans.mjs`, `garagem.mjs`); a Fórmula 1, que saiu em 07/10/2026, e a Urna e o Dragão Quadrado, que saíram em 26/10/2026 | `docs/decisoes/jogos.md` | não — leia |
 | Telas e visual: paleta, camadas, painéis, perfil e pessoas, cargos na tela, administração, relatar, o "Jogando…" (`styles.css`, `pessoas`, `listaDePessoas`, `Sidebar`, `atividade`) | `docs/decisoes/telas-e-visual.md` | não — leia |
-| A Saga no navegador e no celular: a ponte do navegador, o arranjo do celular, o entrar da página de download e a publicação no Pages (`web/`, `celular`, `BarraDoCelular`, `TelaDoVoce`, `site/`, `pages.yml`) | `docs/decisoes/navegador-e-celular.md` | não — leia |
+| A Saga no navegador e no celular: a ponte do navegador, o arranjo do celular, e a página de download e o Pages, que saíram em 08/12/2026 (`web/`, `celular`, `BarraDoCelular`, `TelaDoVoce`) | `docs/decisoes/navegador-e-celular.md` | não — leia |
 | O que foi medido e o que falta o dono confirmar | `docs/confirmar-com-o-dono.md` | não — leia antes de dizer "pronto" |
 | A reestruturação da interface (set/2026): o levantamento, as decisões do dono, o design system e o que falta (hub de comunidades, selo de verificado) | `docs/reestruturacao-da-interface.md` | não — leia antes de mexer em tela |
 
@@ -257,12 +257,12 @@ para o arquivo da área, não para cá — aqui só entra o que vale em qualquer
   erro em vez de cair nos assuntos, porque cair nos assuntos devolveria em silêncio
   exatamente o que isto conserta. Ele precisa de `fetch-depth: 0`: o checkout padrão traz
   um commit só e nenhuma tag.
-- **A página de download acha as notas por MARCA, não por posição.** O corpo do Release
-  tem o que mudou e, depois, a instalação — igual em toda versão e notícia nenhuma. Ler
-  "tudo até o primeiro `---`" seria palpite sobre como alguém escreveu; `<!-- mudancas -->`
-  é acordo. O GitHub não mostra comentário de HTML, então a marca não aparece para quem lê
-  o Release. Sem nota nenhuma, a seção inteira some: título com nada embaixo é pior que
-  seção nenhuma.
+- **A sala de notas da versão acha as notas por MARCA, não por posição** (`server/notas.mjs`).
+  O corpo do Release tem o que mudou e, depois, a instalação — igual em toda versão e notícia
+  nenhuma. Ler "tudo até o primeiro `---`" seria palpite sobre como alguém escreveu;
+  `<!-- mudancas -->` é acordo. O GitHub não mostra comentário de HTML, então a marca não
+  aparece para quem lê o Release. A página de download também lia por ela, até sair do ar em
+  08/12/2026 — a marca ficou, porque o servidor ainda depende dela.
 
 ## Testes
 

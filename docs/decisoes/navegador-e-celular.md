@@ -5,9 +5,24 @@ com o login na própria página de download, e "cuidado com peso". O desenho sai
 (https://claude.ai/artifact/5RFMSY9UrSYWK2br2LQ2Gy), com três opções de navegação
 renderizadas com o CSS de verdade; o dono escolheu a **A, "como o Discord"**.
 
+## Fora do ar desde 08/12/2026
+
+O dono tirou o GitHub Pages da conta, e com ele saíram a página de download (`site/`), a Saga do
+navegador que morava dentro dela e o `pages.yml` — junto do job `pagina` do `release.yml`. O
+download voltou a ser o próprio Release (`/releases/latest`, com o passo a passo no `README.md`),
+e a política de privacidade que a Microsoft Store exige virou o `PRIVACIDADE.md`, na raiz do
+repositório.
+
+**O código da Saga do navegador ficou** (`web/`, `build:web`, o arranjo do celular): é o mesmo
+renderer do app instalado, e os testes dele continuam rodando. Falta um lugar para servi-la. Se
+voltar, o que está escrito abaixo sobre o "mesmo endereço" deixa de valer — o entrar ficava na
+página de download, que não existe mais; a Saga web tem a sua própria tela de entrar.
+
+O que segue é como era, e fica pelo "já tentamos isso".
+
 ## Onde mora e como entra
 
-- **A Saga web mora em `abnertkp.github.io/saga/app/`, no MESMO endereço da página de
+- **A Saga web morava em `abnertkp.github.io/saga/app/`, no MESMO endereço da página de
   download.** É isso que faz o login da página valer: ela grava a sessão em `cantinho.sessao`
   (e o último apelido e o servidor), a página leva a `app/`, e a Saga encontra a sessão ao
   abrir. Servir a web pela VPS daria endereço feio para passar aos amigos, poria mais carga

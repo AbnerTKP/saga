@@ -1,8 +1,42 @@
 # Saga — voz, vídeo e tela entre amigos
 
-App de desktop (Windows e Mac) no estilo Discord, sem cadastro e sem servidores de comunidade:
-uma senha compartilhada, algumas salas de voz fixas, câmera, compartilhamento de tela com áudio
-e chat da sala. Feito para até ~10 pessoas ao mesmo tempo.
+App de desktop (Windows, Mac e Linux) no estilo Discord, para o seu grupo: contas com apelido e
+senha, cargos desenhados pelo dono, salas de voz e de texto, câmera, compartilhamento de tela
+com o som junto, soundboard e vários servidores na mesma conta.
+
+![Janela da Saga: salas à esquerda, uma transmissão de tela no centro e a lista de pessoas por cargo à direita.](docs/janela.webp)
+
+## Baixar
+
+**[Baixe a última versão aqui](https://github.com/AbnerTKP/saga/releases/latest)** — na página
+que abrir, desça até **Assets** e pegue o arquivo do seu sistema (os `.blockmap` e `.yml` são
+da atualização automática, não precisa baixar):
+
+| sistema | arquivo que termina em |
+|---|---|
+| Windows | `.exe` |
+| Mac | `.dmg` |
+| Linux, qualquer distribuição (Bazzite, Fedora, SteamOS, Arch, Ubuntu) | `.AppImage` |
+| Linux, se preferir pacote no Ubuntu, Mint ou Debian | `.deb` |
+
+O app não tem certificado pago, então o sistema avisa na primeira vez. Não há nada de errado
+com ele:
+
+- **Windows:** vai aparecer "O Windows protegeu o seu PC". Clique em **Mais informações ›
+  Executar mesmo assim**. Das próximas vezes o app se atualiza sozinho.
+- **Mac:** abra o `.dmg` e arraste o app para **Aplicativos**. Na primeira abertura o macOS
+  recusa: vá em **Ajustes do Sistema › Privacidade e Segurança** e clique em **Abrir Mesmo
+  Assim**.
+- **Linux:** marque o AppImage como executável (nas **Propriedades** do arquivo, ou
+  `chmod +x Saga-*.AppImage`) e abra com dois cliques — ele se atualiza sozinho. Para ele
+  aparecer no menu, abra pelo **Gear Lever**. Pelo `.deb`: `sudo apt install ./saga_*.deb`.
+
+Ao abrir, o endereço do servidor já vem preenchido: crie a conta com um apelido e uma senha
+suas. Todas as versões, com o que mudou em cada uma, estão em
+[Releases](https://github.com/AbnerTKP/saga/releases). A política de privacidade está em
+[PRIVACIDADE.md](PRIVACIDADE.md).
+
+## Como é montada
 
 ```
 app/      Electron + React (o programa que os amigos instalam)
