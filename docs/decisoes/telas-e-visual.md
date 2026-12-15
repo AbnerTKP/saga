@@ -139,8 +139,14 @@ Paleta, camadas, painéis, cargos na tela, perfis, administração da Saga, rela
   deitado de 420 px (a largura máxima da pilha), com o QR de 128 px sempre à vista ao lado do
   texto e metade da altura do convite do xadrez. O "grande, como o convite" ocupava ~340 px de
   altura no canto, e o "aviso de uma linha que abre o QR" escondia justo o que faz alguém pagar.
-  Ele aparece **uma vez por semana** (fechar, "Agora não" e copiar escondem por 7 dias, guardado
-  no computador em `cantinho.pixFechadoEm`) e para **toda conta da Saga**, com servidor ou sem:
+  Ele aparece **nas 5 primeiras vezes que a Saga abre, a cada 7 dias** — o pedido do dono, ainda
+  em 14/12/2026, depois da v0.83.0, que o mostrava uma vez só por semana: "mesmo fechando a
+  notificação, quero que ela apareça nas próximas 5 vezes". A semana começa na primeira vez que
+  ele aparece; fechar e "Agora não" escondem só até a próxima abertura; **copiar encerra a
+  semana**, porque quem copiou provavelmente pagou (esse ponto foi escolha minha, não do dono).
+  Abertura é entrada na conta, não troca de servidor, e só conta quando o servidor tem Pix. Fica
+  no computador em `cantinho.pixSemana`; a `cantinho.pixFechadoEm` da v0.83.0 é apagada ao
+  abrir. Ele vale para **toda conta da Saga**, com servidor ou sem:
   quem paga a VPS paga por todos os servidores dela. Na pilha, vem ACIMA do convite para jogar,
   que tem alguém esperando e por isso fica mais perto da mão. Não some sozinho: quem vai pagar
   precisa de tempo para pegar o celular. O QR é desenhado no app (`pix.ts`, com

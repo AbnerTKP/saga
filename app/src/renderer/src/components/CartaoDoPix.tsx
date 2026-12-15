@@ -9,8 +9,9 @@ import { Icon } from './Icon';
  * altura do cartão do convite, e sem sumir sozinho — quem vai pagar precisa de tempo para
  * pegar o celular.
  *
- * Fechar, "Agora não" e copiar escondem o cartão por uma semana (`pix.ts`). Copiar não fecha:
- * quem copiou ainda pode querer o QR, se o banco do computador não aceitar o colar.
+ * Fechar e "Agora não" escondem até a próxima vez que a Saga abrir; copiar encerra a semana do
+ * cartão (`pix.ts`). Copiar não fecha: quem copiou ainda pode querer o QR, se o banco do
+ * computador não aceitar o colar.
  */
 export function CartaoDoPix({ codigo, onFechar, onCopiou }: {
   codigo: string;
