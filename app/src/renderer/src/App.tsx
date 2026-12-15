@@ -10,12 +10,15 @@ import {
   type Cargo, type Categoria, type RoomInfo, type Sessao, type EstadoDoEmail, type Membro, type Servidor, type Mensagem,
   abrirMesa, agirNaMesa, type ConviteDeJogo,
   abrirCatan, agirNaMesaDoCatan,
-  abrirConversa, pedirAmizade, type Conversa, type ConversaAberta, type Onde, moverPessoa, acaoNoBot, podeSobre, conferirMovimento } from './api';
+  abrirConversa, pedirAmizade, type Conversa, type ConversaAberta, type Onde, moverPessoa, acaoNoBot, podeSobre, conferirMovimento,
+  buscarPix } from './api';
+import { CHAVE_DO_PIX, deveMostrarPix, lerFechadoEm } from './pix';
 import { ehMinhaVez, jogandoAgora, jogoDaMesa, minhaMesa, NOME_DO_JOGO, oQueTocarNaMesa, type JogoDeMesa, type ResumoDaMesa } from './jogos';
 import { criarAvisos } from './avisos';
 import { anotar } from './registro';
 import { ARQUIVOS } from './sons';
 import { ConviteDeXadrez } from './components/ConviteDeXadrez';
+import { CartaoDoPix } from './components/CartaoDoPix';
 import { FaixaDaPartida } from './components/FaixaDaPartida';
 import { ConviteDeCatan } from './components/ConviteDeCatan';
 import { minhaMesaDoCatan, oQueTocarNoCatan, type ConviteDeCatan as ConviteParaOCatan, type ResumoDaMesaDoCatan } from './catan';
@@ -119,6 +122,33 @@ export function App() {
    * já aconteceu uma vez com a tela de entrar. O pedido do dono é "no próximo acesso".
    */
   const [pedidoDeEmail, setPedidoDeEmail] = useState<{ erro: string | null } | null>(null);
+  /**
+   * O código do Pix quando é a semana de mostrar o cartão "ajude a manter a Saga no ar" (ver
+   * `pix.ts`); null, nada na tela. Pedido uma vez por ENTRADA na conta, e não a cada troca de
+   * servidor — por isso a busca olha o token, e não a sessão, que é relida a cada troca.
+   */
+  const [pix, setPix] = useState<string | null>(null);
+  const tokenDaSessao = sessao?.token;
+  useEffect(() => {
+    if (!tokenDaSessao) return;
+    let viva = true;
+    buscarPix()
+      .then((codigo) => {
+        let fechadoEm: number | null = null;
+        try { fechadoEm = lerFechadoEm(localStorage.getItem(CHAVE_DO_PIX)); } catch { /* sem storage: aparece */ }
+        if (viva && deveMostrarPix(codigo, fechadoEm, Date.now())) setPix(codigo);
+      })
+      // Sem rede, ou servidor de antes do Pix: o cartão fica para a próxima entrada. A falha já
+      // vai para o registro pelo `pedir`; um aviso na tela por causa disso seria só barulho.
+      .catch(() => undefined);
+    return () => { viva = false; };
+  }, [tokenDaSessao]);
+  /** Fechar, "Agora não" e copiar: o cartão só volta daqui a uma semana. */
+  const anotarPixFechado = useCallback(() => {
+    try { localStorage.setItem(CHAVE_DO_PIX, String(Date.now())); } catch { /* vale até fechar o app */ }
+  }, []);
+  const fecharPix = useCallback(() => { anotarPixFechado(); setPix(null); }, [anotarPixFechado]);
+  const cartaoDoPix = pix && <CartaoDoPix codigo={pix} onFechar={fecharPix} onCopiou={anotarPixFechado} />;
   /**
    * Tudo que é DE UM SERVIDOR anda com o servidor junto — as salas aqui, cargos e pessoas
    * logo abaixo.
@@ -587,6 +617,7 @@ export function App() {
     guardarToken(null);
     setSessao(null);
     setPedidoDeEmail(null);
+    setPix(null);
     setSalasDoServidor(null);
     setDadosDoServidor(null);
     setJogos(null);
@@ -1490,7 +1521,8 @@ export function App() {
           />
         )}
         {registro && <RegistroDeErros onClose={() => setRegistro(false)} />}
-        <Avisos avisos={notas.avisos} onFechar={notas.fechar} onRegistro={() => setRegistro(true)} />
+        {/* O Pix é da Saga inteira: quem ainda não está em servidor nenhum também o vê. */}
+        <Avisos avisos={notas.avisos} extra={cartaoDoPix} onFechar={notas.fechar} onRegistro={() => setRegistro(true)} />
         <UpdateToast estado={atualizacao} onReiniciar={() => setPartidaResolvida(false)} />
         <Versao />
       </div>
@@ -1975,9 +2007,11 @@ export function App() {
         // O convite para jogar fica na mesma pilha, num cartão grande (a opção C do dono), e não
         // some sozinho: quem chamou está esperando a resposta.
         // No celular os jogos ficam para depois: o convite seria um "aceitar" que não leva a nada.
-        extra={recursos.jogos && (convite || conviteDeCatan) && (
+        // O Pix vem por último, e a pilha cresce de baixo para cima: o convite, que tem alguém
+        // esperando, fica mais perto da mão.
+        extra={(cartaoDoPix || (recursos.jogos && (convite || conviteDeCatan))) && (
           <>
-            {conviteDeCatan && (
+            {recursos.jogos && conviteDeCatan && (
               <ConviteDeCatan
                 convite={conviteDeCatan}
                 servidorAberto={servidorAberto}
@@ -1986,7 +2020,7 @@ export function App() {
                 onRecusar={() => responderConviteDeCatan(conviteDeCatan, false)}
               />
             )}
-            {convite && (
+            {recursos.jogos && convite && (
               <ConviteDeXadrez
                 convite={convite}
                 servidorAberto={servidorAberto}
@@ -1995,6 +2029,7 @@ export function App() {
                 onRecusar={() => responderConvite(convite, false)}
               />
             )}
+            {cartaoDoPix}
           </>
         )}
         onFechar={notas.fechar}

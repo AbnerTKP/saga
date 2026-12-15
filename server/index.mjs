@@ -12,6 +12,7 @@ import { abrirBanco, garantirServidor } from './banco.mjs';
 import { salvarImagem, salvarIconeDeJogo, salvarSom, salvarArquivoEmFluxo, nomeDeArquivoLimpo, nomeValido, pastaDosArquivos, ErroDeArquivo, LIMITES } from './arquivos.mjs';
 import * as sons from './sons.mjs';
 import { buscarGifs, baixarGif } from './giphy.mjs';
+import { lerPix } from './pix.mjs';
 import * as enquadramento from './enquadramento.mjs';
 import * as salasM from './salas.mjs';
 import * as categoriasM from './categorias.mjs';
@@ -62,6 +63,9 @@ const BANCO = process.env.BANCO ?? './dados/cantinho.db';
  */
 const ARQUIVOS = process.env.ARQUIVOS ?? pastaDosArquivos(BANCO);
 const GIPHY = process.env.GIPHY_KEY ?? '';   // vazio = busca de GIF desligada
+// O Pix do toast "ajude a manter a Saga no ar": PIX_CHAVE, PIX_NOME e PIX_CIDADE no `.env`.
+// Vazios, ou com um CNPJ de dígito errado, o toast não aparece para ninguém (ver pix.mjs).
+const PIX = lerPix();
 /*
  * O envio de e-mail: as duas linhas andam juntas, e vazias desligam tudo.
  *
@@ -1864,6 +1868,13 @@ const ROTAS = {
     return cargosM.apagarCargo(db, sid, eu, id);
   },
 
+  // Para toda conta, com servidor ou sem: quem paga a VPS paga por todos os servidores dela.
+  // `codigo` nulo quer dizer desligado, e o app não mostra nada.
+  'GET /pix': async (req) => {
+    exigirConta(req);
+    return { codigo: PIX.codigo };
+  },
+
   'GET /giphy': async (req) => {
     exigirConta(req);
     const q = new URL(req.url, 'http://x').searchParams;
@@ -2088,4 +2099,6 @@ servidor.listen(PORT, () => {
   let quantos = 0;
   try { quantos = readdirSync(ARQUIVOS).length; } catch { quantos = 0; }
   console.log(`banco em ${BANCO} — arquivos em ${ARQUIVOS} (${quantos})`);
+  // Só a situação, nunca a chave: estas linhas saem no log público do CI.
+  console.log(`pix: ${PIX.situacao}`);
 });

@@ -134,6 +134,19 @@ Paleta, camadas, painéis, cargos na tela, perfis, administração da Saga, rela
   é larga e quase toda vazia, e fica por cima do quadro flutuante da live: sem
   `pointer-events: none` no contêiner e `auto` nos cartões, o vão entre um aviso e outro
   come o clique do que está por baixo. Vale para qualquer coisa que se ancore num canto.
+- **O cartão do Pix ("ajude a manter a Saga no ar") mora na pilha dos avisos, e quem decide
+  tudo nele é o dono** (14/12/2026, Saga Legacy). De três desenhos ele escolheu o C: um cartão
+  deitado de 420 px (a largura máxima da pilha), com o QR de 128 px sempre à vista ao lado do
+  texto e metade da altura do convite do xadrez. O "grande, como o convite" ocupava ~340 px de
+  altura no canto, e o "aviso de uma linha que abre o QR" escondia justo o que faz alguém pagar.
+  Ele aparece **uma vez por semana** (fechar, "Agora não" e copiar escondem por 7 dias, guardado
+  no computador em `cantinho.pixFechadoEm`) e para **toda conta da Saga**, com servidor ou sem:
+  quem paga a VPS paga por todos os servidores dela. Na pilha, vem ACIMA do convite para jogar,
+  que tem alguém esperando e por isso fica mais perto da mão. Não some sozinho: quem vai pagar
+  precisa de tempo para pegar o celular. O QR é desenhado no app (`pix.ts`, com
+  `qrcode-generator`), e o código vem pronto do servidor (`server/pix.mjs`): nada de site de
+  fora, porque é o caminho do dinheiro. Copiar não fecha o cartão, porque quem copiou ainda
+  pode precisar do QR se o banco do computador recusar o colar.
 - **Elemento com `transform` pinta acima dos irmãos seguintes que não estão posicionados.**
   Quem ENQUADRA o banner ganha um `transform` na imagem, e o retrato do perfil — que vem
   depois no HTML e sobe por `margin` negativa — ficava POR BAIXO dele, cortado ao meio.

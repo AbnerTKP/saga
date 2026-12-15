@@ -34,6 +34,10 @@ before(async () => {
       LIVEKIT_HOST: 'http://127.0.0.1:1',      // não existe: as chamadas caem no catch
       LIVEKIT_PUBLIC_URL: 'ws://exemplo:7880',
       SEM_NOTAS: '1',   // sem ir ao GitHub: o teste não depende da internet
+      // CNPJ de exemplo, com dígito válido; o de verdade mora só no `.env` da VPS.
+      PIX_CHAVE: '11.222.333/0001-81',
+      PIX_NOME: 'Saga Teste',
+      PIX_CIDADE: 'Campinas',
     },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -2125,4 +2129,24 @@ test('o ícone de jogo de fora do Steam sobe, vira nome de arquivo e vai na ativ
   const vista = (await chamar('GET', '/servidor', { sessao: dono.token })).corpo.membros.find((m) => m.apelido === 'jogadora2');
   assert.equal(vista.atividade.imagem, imagem);
   assert.equal(vista.atividade.steam, null);
+});
+
+test('/pix: toda conta recebe o código, mesmo sem servidor; sem sessão, não', async () => {
+  const semSessao = await chamar('GET', '/pix');
+  assert.equal(semSessao.status, 401);
+
+  // Conta recém-criada não está em servidor nenhum — e o Pix é da Saga inteira.
+  const nova = await criarConta('semservidorpix');
+  assert.equal(nova.status, 200);
+  const r = await chamar('GET', '/pix', { sessao: nova.corpo.token });
+  assert.equal(r.status, 200);
+  assert.ok(r.corpo.codigo.startsWith('000201'));
+  assert.ok(r.corpo.codigo.includes('011411222333000181'));
+  assert.ok(r.corpo.codigo.includes('5910Saga Teste6008Campinas'));
+});
+
+test('/pix: o arranque diz que o Pix está ligado, sem escrever a chave no registro', () => {
+  assert.match(registro, /pix: ligado/);
+  assert.ok(!registro.includes('11222333000181'));
+  assert.ok(!registro.includes('11.222.333'));
 });

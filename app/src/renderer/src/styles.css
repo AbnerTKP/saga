@@ -1684,6 +1684,27 @@ button.selo-na-linha.jogo:hover, .membro-linha:hover .selo-na-linha.jogo:hover {
 .cartao-de-convite-mini .avatar { width: 20px; height: 20px; font-size: 8.5px; }
 .cartao-de-convite-botoes { display: flex; gap: 8px; }
 .cartao-de-convite-botoes > button { flex: 1; padding: 10px 12px; font-size: 14px; }
+
+/* O Pix ("ajude a manter a Saga no ar"): a opção C do dono (14/12/2026). Deitado, na largura
+   máxima da pilha, com o QR sempre à vista ao lado do texto — metade da altura do convite. Mora
+   na pilha dos avisos como ele, e por isso devolve o `pointer-events`. */
+.cartao-do-pix { pointer-events: auto; width: 420px; max-width: 100%; display: flex; gap: var(--e3); padding: 14px;
+  background: var(--bg1); border: 1px solid var(--borda); border-radius: var(--raio-4); box-shadow: var(--sombra-2);
+  animation: aviso-entra .18s ease-out; }
+@media (prefers-reduced-motion: reduce) { .cartao-do-pix { animation: none; } }
+/* 128 px com a margem clara: a câmera do celular lê da tela a um palmo de distância. */
+.cartao-do-pix-qr { flex: none; align-self: flex-start; width: 128px; height: 128px; border-radius: var(--raio-3); }
+.cartao-do-pix-qr-fundo { fill: var(--branco); }
+.cartao-do-pix-qr-modulos { fill: var(--preto); }
+.cartao-do-pix-corpo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--e1); line-height: 1.3; }
+.cartao-do-pix-rotulo { display: flex; align-items: center; gap: var(--e1m); font-size: var(--letra-rotulo);
+  font-weight: var(--peso-versalete); letter-spacing: .07em; text-transform: uppercase; color: var(--text3); }
+.cartao-do-pix-rotulo .aviso-fechar { margin-left: auto; }
+.cartao-do-pix-titulo { margin-top: var(--e0); font-size: 15px; font-weight: var(--peso-forte); color: var(--white); }
+.cartao-do-pix-detalhe { font-size: 12.5px; color: var(--text2); }
+.cartao-do-pix-botoes { display: flex; gap: var(--e2); margin-top: auto; padding-top: var(--e2); }
+/* O secundário pequeno de sempre é maior que o primário pequeno; lado a lado, os dois iguais. */
+.cartao-do-pix-botoes .secundario.sm { padding: 6px 12px; font-size: 13px; }
 /* A capa do xadrez: três fileiras de tabuleiro e um cavalo. */
 .capa-de-xadrez { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(10, 1fr); grid-template-rows: repeat(3, 1fr); }
 /* À direita: no meio, o cavalo encostava no rótulo do canto (visto na foto do app). */

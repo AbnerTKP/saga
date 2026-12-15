@@ -829,6 +829,11 @@ export const conferirMovimento = () =>
 export const moverPessoa = (alvo: number, sala: number) =>
   pedir<{ ok: boolean }>('POST', '/moderar', { acao: 'mover', alvo, sala });
 
+// --- Pix ("ajude a manter a Saga no ar") -------------------------------------
+
+/** O BR Code do Pix, pronto do servidor; null quando o Pix está desligado lá. Ver `pix.ts`. */
+export const buscarPix = async () => (await pedir<{ codigo: string | null }>('GET', '/pix')).codigo;
+
 // --- Giphy ------------------------------------------------------------------
 
 export type Gif = { id: string; titulo: string; previa: string | null; arquivo: string };
