@@ -9,14 +9,13 @@ import { Icon } from './Icon';
  * altura do cartão do convite, e sem sumir sozinho — quem vai pagar precisa de tempo para
  * pegar o celular.
  *
- * Fechar e "Agora não" escondem até a próxima vez que a Saga abrir; copiar encerra a semana do
- * cartão (`pix.ts`). Copiar não fecha: quem copiou ainda pode querer o QR, se o banco do
- * computador não aceitar o colar.
+ * Ele aparece toda vez que a Saga abre (`pix.ts`); fechar e "Agora não" escondem até a
+ * próxima. Copiar não fecha: quem copiou ainda pode querer o QR, se o banco do computador não
+ * aceitar o colar.
  */
-export function CartaoDoPix({ codigo, onFechar, onCopiou }: {
+export function CartaoDoPix({ codigo, onFechar }: {
   codigo: string;
   onFechar: () => void;
-  onCopiou: () => void;
 }) {
   const qr = useMemo(() => {
     const matriz = matrizDoQr(codigo);
@@ -28,7 +27,6 @@ export function CartaoDoPix({ codigo, onFechar, onCopiou }: {
     setCopia('copiando');
     const deu = await copiarTexto(codigo);
     setCopia(deu ? 'copiado' : 'falhou');
-    if (deu) onCopiou();
   };
 
   // Margem clara de 3 módulos em volta: a câmera precisa de um contorno branco para achar o

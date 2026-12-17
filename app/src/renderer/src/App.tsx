@@ -12,7 +12,7 @@ import {
   abrirCatan, agirNaMesaDoCatan,
   abrirConversa, pedirAmizade, type Conversa, type ConversaAberta, type Onde, moverPessoa, acaoNoBot, podeSobre, conferirMovimento,
   buscarPix } from './api';
-import { CHAVE_ANTIGA_DO_PIX, CHAVE_DO_PIX, abrirPix, anotarSemanaDoPix, lerSemana, pixCopiado, type SemanaDoPix } from './pix';
+import { esquecerAsContasDoPix } from './pix';
 import { ehMinhaVez, jogandoAgora, jogoDaMesa, minhaMesa, NOME_DO_JOGO, oQueTocarNaMesa, type JogoDeMesa, type ResumoDaMesa } from './jogos';
 import { criarAvisos } from './avisos';
 import { anotar } from './registro';
@@ -123,8 +123,8 @@ export function App() {
    */
   const [pedidoDeEmail, setPedidoDeEmail] = useState<{ erro: string | null } | null>(null);
   /**
-   * O código do Pix quando esta abertura é uma das 5 da semana do cartão "ajude a manter a Saga
-   * no ar" (ver `pix.ts`); null, nada na tela. Uma abertura é uma ENTRADA na conta, e não cada
+   * O código do Pix do cartão "ajude a manter a Saga no ar", que aparece em TODA abertura da
+   * Saga (ver `pix.ts`); null, nada na tela. Uma abertura é uma ENTRADA na conta, e não cada
    * troca de servidor — por isso a busca olha o token, e não a sessão, que é relida a cada troca.
    */
   const [pix, setPix] = useState<string | null>(null);
@@ -132,34 +132,18 @@ export function App() {
   useEffect(() => {
     if (!tokenDaSessao) return;
     let viva = true;
+    try { esquecerAsContasDoPix(localStorage); } catch { /* sem storage: não há o que apagar */ }
     buscarPix()
-      .then((codigo) => {
-        // Só a busca que valeu conta a abertura: em desenvolvimento o StrictMode roda o efeito
-        // duas vezes, e as duas buscas voltam — contar as duas gastaria a semana pela metade.
-        if (!viva) return;
-        let semana: SemanaDoPix | null = null;
-        try {
-          localStorage.removeItem(CHAVE_ANTIGA_DO_PIX);
-          semana = lerSemana(localStorage.getItem(CHAVE_DO_PIX));
-        } catch { /* sem storage: toda abertura é a primeira */ }
-        const abertura = abrirPix(codigo, semana, Date.now());
-        if (abertura.semana !== semana) anotarSemanaDoPix(abertura.semana);
-        if (abertura.mostrar) setPix(codigo);
-      })
+      // Sem código (Pix desligado no servidor), nada aparece.
+      .then((codigo) => { if (viva && codigo) setPix(codigo); })
       // Sem rede, ou servidor de antes do Pix: o cartão fica para a próxima entrada. A falha já
       // vai para o registro pelo `pedir`; um aviso na tela por causa disso seria só barulho.
       .catch(() => undefined);
     return () => { viva = false; };
   }, [tokenDaSessao]);
-  /** Fechar e "Agora não" escondem só até a próxima abertura: quem conta as vezes é a abertura. */
+  /** Fechar e "Agora não" escondem só até a próxima abertura. */
   const fecharPix = useCallback(() => setPix(null), []);
-  /** Copiar encerra a semana (`pixCopiado`), mas não fecha: o QR pode ainda fazer falta. */
-  const pixFoiCopiado = useCallback(() => {
-    let semana: SemanaDoPix | null = null;
-    try { semana = lerSemana(localStorage.getItem(CHAVE_DO_PIX)); } catch { /* sem storage */ }
-    anotarSemanaDoPix(pixCopiado(semana, Date.now()));
-  }, []);
-  const cartaoDoPix = pix && <CartaoDoPix codigo={pix} onFechar={fecharPix} onCopiou={pixFoiCopiado} />;
+  const cartaoDoPix = pix && <CartaoDoPix codigo={pix} onFechar={fecharPix} />;
   /**
    * Tudo que é DE UM SERVIDOR anda com o servidor junto — as salas aqui, cargos e pessoas
    * logo abaixo.
